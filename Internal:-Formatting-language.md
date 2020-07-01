@@ -9,7 +9,7 @@ PD Match(IPattern p)
 ```
 
 Parsing language definition:
-- '$' indicate place-holder for drill down to visit an argument  
+## '$' indicate place-holder for drill down to visit an argument  
 > you can place text before and after the place-holder.  
 > for example: 
 ``` csharp
@@ -18,7 +18,7 @@ PD Match(IPattern p)
 ```
 > Will write 'MATCH ' and then visit the first argument (which is the only one in this case) 
 
-- 's' & 'p indicates singular & plural  
+## 's' & 'p indicates singular & plural  
 > This framework support plurality when needed.  
 > For example:
 ``` csharp
