@@ -18,7 +18,7 @@ PD Match(IPattern p)
 ```
 > Will write 'MATCH ' and then visit the first argument (which is the only one in this case) 
 
-## 's' & 'p indicates singular & plural  
+## 's' & 'p' indicates singular & plural  
 > This framework support plurality when needed.  
 > For example:
 ``` csharp
