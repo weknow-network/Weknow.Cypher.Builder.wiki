@@ -34,7 +34,7 @@ CypherCommand cypher = _(user =>
 In order to execute the query, you can use [GraphDb Client](GraphDB-Client).
 
 ```cs
-CypherParameters prms = cypher.Parameters;
-prms = prms.AddOrUpdate(nameof(map), new Person("Nina", 76));
+CypherParameters prms = cypher.Parameters
+                              .AddOrUpdate(nameof(map), new Person("Nina", 76));
 await _graphDB.RunAsync(cypher, prms);
 ```
