@@ -89,8 +89,7 @@ CypherCommand cypher = _(() =>
                                             .Where(n._.age == m._.age)))
                         .Return(n));
 
-CypherParameters prms = cypher.Parameters;
-IGraphDBResponse response = await _graphDB.RunAsync(cypher, prms);
+IGraphDBResponse response = await _graphDB.RunAsync(cypher);
 
 IAsyncEnumerable<PersonEntity> data = response.GetRangeAsync<PersonEntity>(nameof(n));
 var people = await data.ToArrayAsync();
