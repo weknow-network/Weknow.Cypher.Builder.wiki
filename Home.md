@@ -99,7 +99,7 @@ await _graphDB.RunAsync(cypher, prms);
 
 ```cs
 CypherCommand cypher = _(n =>
-                        Match(N(n, _Test_))
+                        Match(N(n, Person))
                         .DetachDelete(n),
                         CONFIGURATION);
 var res = await _graphDB.RunAsync(cypher);
