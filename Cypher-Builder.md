@@ -19,9 +19,9 @@ Create entity class/record.
 private partial record Person(string name, int age);
 ```
 
-> Node: [Dictionaryable] is using [Weknow.Mapping.Generation.SrcGen](https://www.nuget.org/packages/Weknow.Mapping.Generation.SrcGen) in order to generate serialization code out of `record Person`.
+> Node: [`[Dictionaryable]`](https://github.com/weknow-network/Weknow.Mapping.Generation) is using [Weknow.Mapping.Generation.SrcGen](https://www.nuget.org/packages/Weknow.Mapping.Generation.SrcGen) in order to generate serialization code out of `record Person`.
 
-Write a Cypher query
+Write a Cypher query.
 
 ```cs
 var map = Parameters.Create<PersonEntity>();
