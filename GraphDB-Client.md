@@ -1,0 +1,1 @@
+Graph query abstraction, which uses Cypher Builder as its Cypher container.
