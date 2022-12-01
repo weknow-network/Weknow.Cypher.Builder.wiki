@@ -99,3 +99,22 @@ await foreach (var entity in data)
     // entity.age
 }
 ```
+
+---
+
+```cs
+var (n, m) = Variables.CreateMulti<PersonEntity>();
+CypherCommand cypher = _(r =>
+                        OptionalMatch(N(m) - R[r] > N(n))
+                        .Return(m._.name, n._.name, r.type()));
+
+
+CypherParameters prms = cypher.Parameters 
+                                .AddOrUpdate(nameof(n._.name), ALICE);
+
+IGraphDBResponse response = await _graphDB.RunAsync(cypher, prms);
+
+var left = await response.GetRangeAsync<string>(nameof(m), nameof(m._.name)).ToArrayAsync();
+var right = await response.GetRangeAsync<string>(nameof(n), nameof(n._.name)).ToArrayAsync();
+var rel = await response.GetRangeAsync<string>("type(r)").ToArrayAsync();
+```
