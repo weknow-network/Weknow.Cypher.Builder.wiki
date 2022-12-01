@@ -34,6 +34,7 @@ CypherCommand cypher = _(user =>
 In order to execute the query, you can use [GraphDb Client](GraphDB-Client).
 
 ```cs
+var (items, Date) = Parameters.CreateMulti();
 CypherParameters prms = cypher.Parameters
                               .AddOrUpdate(nameof(map), new Person("Nina", 76));
 await _graphDB.RunAsync(cypher, prms);
@@ -42,15 +43,12 @@ await _graphDB.RunAsync(cypher, prms);
 ## Samples
 
 ```cs
-var (items, maintainer_Id, Date) = Parameters.CreateMulti();
-var map = Variables.Create<Foo>();
-var (n, maintainer_) = Variables.CreateMulti();
-
-var maintainerPattern = Reuse(() => R[By] > N(maintainer_, Maintainer, new { Id = maintainer_Id, Date = Date }));
-
-CypherCommand cypher = _(() =>
+CypherCommand cypher = _(map => n => m =>
                         Unwind(items, map,
-                        Merge(N(n, Person, new { map.__.Id }) - maintainerPattern)),
+                        Merge(N(n, Person, new { map.__<Foo>().Id }) - 
+                                R[By] > 
+                                N(m, Maintainer,
+                                        new { m.Prm._<Foo>().Id , Date }))),
                         cfg => cfg.Naming.Convention = CypherNamingConvention.SCREAMING_CASE);
 ```
 
@@ -58,5 +56,29 @@ Produce:
 
 ```cypher
 UNWIND $items AS map
-  MERGE (n:PERSON {{ Id: map.Id }})-[:By]->(maintainer_:MAINTAINER {{ Id: $maintainer_Id, Date: $Date }})
+  MERGE (n:PERSON {{ Id: map.Id }})-[:By]->(m:MAINTAINER {{ Id: $Id, Date: $Date }})
 ```
+
+### Reuse query parts
+
+```cs
+var (items, Id, Date) = Parameters.CreateMulti();
+var map = Variables.Create<Foo>();
+var (n, m) = Variables.CreateMulti();
+
+// Patterns can be reused on multiple queries
+var pattern = Reuse(() => R[By] > N(m, Maintainer, new { Id, Date }));
+
+CypherCommand cypher = _(() =>
+                        Unwind(items, map,
+                        Merge(N(n, Person, new { map.__.Id }) - pattern)),
+                        cfg => cfg.Naming.Convention = CypherNamingConvention.SCREAMING_CASE);
+```
+
+Produce:
+
+```cypher
+UNWIND $items AS map
+  MERGE (n:PERSON {{ Id: map.Id }})-[:By]->(m:MAINTAINER {{ Id: $Id, Date: $Date }})
+```
+
