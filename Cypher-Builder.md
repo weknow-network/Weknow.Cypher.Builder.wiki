@@ -64,12 +64,12 @@ UNWIND $items AS map
 ```cs
 var (items, Id, Date) = Parameters.CreateMulti();
 var map = Variables.Create<Foo>();
-var (n, m) = Variables.CreateMulti();
+var m = Variables.Create();
 
 // Patterns can be reused on multiple queries
 var pattern = Reuse(() => R[By] > N(m, Maintainer, new { Id, Date }));
 
-CypherCommand cypher = _(() =>
+CypherCommand cypher = _(n =>
                         Unwind(items, map,
                         Merge(N(n, Person, new { map.__.Id }) - pattern)),
                         cfg => cfg.Naming.Convention = CypherNamingConvention.SCREAMING_CASE);
