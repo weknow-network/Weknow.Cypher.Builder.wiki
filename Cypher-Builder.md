@@ -38,3 +38,25 @@ CypherParameters prms = cypher.Parameters
                               .AddOrUpdate(nameof(map), new Person("Nina", 76));
 await _graphDB.RunAsync(cypher, prms);
 ```
+
+## Samples
+
+```cs
+var (items, maintainer_Id, Date) = Parameters.CreateMulti();
+var map = Variables.Create<Foo>();
+var (n, maintainer_) = Variables.CreateMulti();
+
+var maintainerPattern = Reuse(() => R[By] > N(maintainer_, Maintainer, new { Id = maintainer_Id, Date = Date }));
+
+CypherCommand cypher = _(() =>
+                        Unwind(items, map,
+                        Merge(N(n, Person, new { map.__.Id }) - maintainerPattern)),
+                        cfg => cfg.Naming.Convention = CypherNamingConvention.SCREAMING_CASE);
+```
+
+Produce:
+
+```cypher
+UNWIND $items AS map
+  MERGE (n:PERSON {{ Id: map.Id }})-[:By]->(maintainer_:MAINTAINER {{ Id: $maintainer_Id, Date: $Date }})
+```
