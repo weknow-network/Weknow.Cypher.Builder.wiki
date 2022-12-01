@@ -58,3 +58,45 @@ CypherCommand query = _(user =>
 IGraphDBResponse response = await _graphDB.RunAsync(query);
 var result = await response.GetAsync<PersonEntity>(nameof(user));
 ```
+
+---
+
+A Complex query:
+
+```cs
+var (n, m) = Variables.CreateMulti<PersonEntity>();
+var name = Parameters.Create<string>();
+CypherCommand cypher = _(() =>
+                        Match(N(n, new { name = name }) > N(m))
+                        .Return(n._.name, m));
+
+
+CypherParameters prms = cypher.Parameters
+                                .AddOrUpdate(nameof(name), ALICE);
+
+IGraphDBResponse response = await _graphDB.RunAsync(cypher, prms);
+
+var alice = await response.GetAsync<string>(nameof(n), nameof(n._.name));
+var mike = await response.GetAsync<PersonEntity>(nameof(m));
+```
+
+---
+
+```cs
+CypherCommand cypher = _(() =>
+                        Match(N(n, Person))
+                        .Where(Exists(() => Match(N(n) > N(m))
+                                            .Where(n._.age == m._.age)))
+                        .Return(n));
+
+CypherParameters prms = cypher.Parameters;
+IGraphDBResponse response = await _graphDB.RunAsync(cypher, prms);
+
+IAsyncEnumerable<PersonEntity> data = response.GetRangeAsync<PersonEntity>(nameof(n));
+var people = await data.ToArrayAsync();
+// or
+await foreach (var entity in data)
+{
+    // entity.age
+}
+```
