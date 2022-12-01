@@ -1,3 +1,3 @@
 [Home](Home)
-- [Cypher Builder]()
-- [GraphDB Client]()
+- [Cypher Builder](Cypher-Builder)
+- [GraphDB Client](GraphDB-Client)
