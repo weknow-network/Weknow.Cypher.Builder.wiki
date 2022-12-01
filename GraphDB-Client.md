@@ -118,3 +118,18 @@ var left = await response.GetRangeAsync<string>(nameof(m), nameof(m._.name)).ToA
 var right = await response.GetRangeAsync<string>(nameof(n), nameof(n._.name)).ToArrayAsync();
 var rel = await response.GetRangeAsync<string>("type(r)").ToArrayAsync();
 ```
+
+---
+
+```cs
+var users = Parameters.Create<PersonEntity>();
+CypherCommand cypher = _(user => map =>
+                        Unwind(users, map,
+                                Create(N(user, Person))
+                                .Set(user, map)));
+
+var usersInput = new PersonEntity[] {...};
+CypherParameters prms = cypher.Parameters 
+                              .AddRangeOrUpdate(nameof(users), usersInput );
+await _graphDB.RunAsync(cypher, prms);
+```
