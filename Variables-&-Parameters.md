@@ -29,12 +29,16 @@
   ```
 
 ## [Parameters](https://neo4j.com/docs/cypher-manual/current/syntax/parameters/)
-can be declared explicitly, out of a variable, or automatically via value assignment
+can be declared explicitly, out of a variable, or automatically via value assignment.  
+Either way, it will be available via CypherCommand.Parameters
 
 - Explicit
   ```cs
   var (PropA, PropB) = Parameters.CreateMulti();
   CypherCommand cypher = _(n => Create(N(n, Person, new { PropA, PropB })));
+  var prms = cypher.Parameters
+                   .AddOrUpdate(nameof(PropA), "Hello")
+                   .AddOrUpdate(nameof(PropB), "World");
   ``` 
   
   Produce:
