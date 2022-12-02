@@ -1,6 +1,6 @@
 ## [Cypher Variable](https://neo4j.com/docs/cypher-manual/current/syntax/variables/) can be declares in to ways:
 
-- Inline
+- ### Inline
   ```cs
   CypherCommand cypher = _(n => m => 
                            Match(N(n) > N(m))
@@ -13,7 +13,7 @@
   MATCH (n)-->(m) RETURN m
   ```
 
-- Reusable  
+- ### Reusable  
   You can reuse the variable by declaring it outside of the statement.
   ```cs
   var (n, m) = Variables.CreateMulti();
@@ -32,7 +32,7 @@
 can be declared explicitly, out of a variable, or automatically via value assignment.  
 Either way, it will be available via CypherCommand.Parameters
 
-- Explicit
+- ### Explicit
   ```cs
   var (Id, Name) = Parameters.CreateMulti();
   CypherCommand cypher = _(n => Create(N(n, Person, new { Id, Name})));
@@ -50,7 +50,7 @@ Either way, it will be available via CypherCommand.Parameters
   CREATE (n:Person { Id: $Id, Name: $Name })
   ```
 
-- Via variable
+- ### Via variable
 
   ```cs
   var n = Variables.Create<Foo>();
@@ -69,10 +69,10 @@ Either way, it will be available via CypherCommand.Parameters
   ```cypher
   CREATE (n:Person { Id: $Id, Name: $Name })
   ```
-  - Inline variable  
+  - #### Inline variable  
     You can do it with inline variables, but it will be verbose.
 
-  ```cs
+    ```cs
     CypherCommand cypher = _(n => Create(N(n, Person, new { n.Prm._<Foo>().Id, n.Prm._<Foo>().Name })));
 
     var prms = cypher.Parameters
@@ -83,8 +83,8 @@ Either way, it will be available via CypherCommand.Parameters
 
     ``` 
   
-   Produce:
+    Produce:
  
     ```cypher
-   CREATE (n:Person { Id: $Id, Name: $Name })
-     ```
+    CREATE (n:Person { Id: $Id, Name: $Name })
+    ```
