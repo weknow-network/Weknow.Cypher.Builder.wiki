@@ -69,3 +69,22 @@ Either way, it will be available via CypherCommand.Parameters
   ```cypher
   CREATE (n:Person { Id: $Id, Name: $Name })
   ```
+  - Inline variable  
+    You can do it with inline variables, but it will be verbose.
+
+  ```cs
+    CypherCommand cypher = _(n => Create(N(n, Person, new { n.Prm._<Foo>().Id, n.Prm._<Foo>().Name })));
+
+    var prms = cypher.Parameters
+                     .AddOrUpdate(nameof(Foo.Id), "Hello")
+                     .AddOrUpdate(nameof(Foo.Name), "World");
+
+    IGraphDBResponse response = await _graphDB.RunAsync(cypher, prms);
+
+    ``` 
+  
+   Produce:
+ 
+    ```cypher
+   CREATE (n:Person { Id: $Id, Name: $Name })
+     ```
