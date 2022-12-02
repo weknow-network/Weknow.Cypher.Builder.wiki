@@ -34,15 +34,38 @@ Either way, it will be available via CypherCommand.Parameters
 
 - Explicit
   ```cs
-  var (PropA, PropB) = Parameters.CreateMulti();
-  CypherCommand cypher = _(n => Create(N(n, Person, new { PropA, PropB })));
+  var (Id, Name) = Parameters.CreateMulti();
+  CypherCommand cypher = _(n => Create(N(n, Person, new { Id, Name})));
+
   var prms = cypher.Parameters
-                   .AddOrUpdate(nameof(PropA), "Hello")
-                   .AddOrUpdate(nameof(PropB), "World");
+                   .AddOrUpdate(nameof(Foo.Id), "Hello")
+                   .AddOrUpdate(nameof(Foo.Name), "World");
+
+  IGraphDBResponse response = await _graphDB.RunAsync(cypher, prms);
   ``` 
   
   Produce:
  
   ```cypher
-  CREATE (n:Person { PropA: $PropA, PropB: $PropB })
+  CREATE (n:Person { Id: $Id, Name: $Name })
+  ```
+
+- Via variable
+
+  ```cs
+  var n = Variables.Create<Foo>();
+  CypherCommand cypher = _(() => Create(N(n, Person, new { n.Prm._.Id, n.Prm._.Name })));
+
+  var prms = cypher.Parameters
+                   .AddOrUpdate(nameof(Foo.Id), "Hello")
+                   .AddOrUpdate(nameof(Foo.Name), "World");
+
+  IGraphDBResponse response = await _graphDB.RunAsync(cypher, prms);
+
+  ``` 
+  
+  Produce:
+ 
+  ```cypher
+  CREATE (n:Person { Id: $Id, Name: $Name })
   ```
