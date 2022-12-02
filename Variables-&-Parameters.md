@@ -173,11 +173,19 @@ Passing collection to a parameter
 
 
   ```cs
-  ???
-  CypherCommand cypher = _(() =>???);
+  var items = Parameters.Create();
+  var item = Variables.Create<PersonEntity>();
 
+  CypherCommand cypher = _(n =>
+                            Unwind(items, item,
+                            Match(N(n, Person, new { item.__.Id }))
+                            .SetPlus(n, item)));
+
+  var input = Enumerable.Range(0, 10)
+                                .Select(i => new PersonEntity(i, $"Name {i}"))
+                                .ToArray();
   var prms = cypher.Parameters
-                   .???
+                   .AddRangeOrUpdate(nameof(items), input )
 
   IGraphDBResponse response = await _graphDB.RunAsync(cypher, prms);
   ``` 
@@ -185,5 +193,7 @@ Passing collection to a parameter
   Produce:
  
   ```cypher
-  ???
+  UNWIND $items AS map
+  MATCH (n:Person { Id: item.Id })
+  SET n += item
   ```
