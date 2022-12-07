@@ -27,3 +27,24 @@ public static PD Unwind(IVar items)
 ```
 > This formatting will conduct 'UNWIND $' visit by the first argument.  
 > Then ' AS ' visit by the first argument again but format it via singular strategy
+
+## '&' sets the method into the context 
+When done you can ask about it.
+`"$0\r\n\tON CREATE &SET +01$2"`
+will be available at:
+```cs
+private string? EqualPattern()
+{
+    return _methodExpr.Value?.Method.Name switch
+    {
+        nameof(CypherExtensions.Set) => " = ",
+        nameof(CypherExtensions.Where) => " = ",
+        nameof(CypherExtensions.OnCreateSet) => " = ",
+        nameof(CypherExtensions.OnMatchSet) => " = ",
+        nameof(CypherExtensions.When) => " = ",
+        nameof(ICypher.Rgx) => " =~ ",
+        _ => null,
+    };
+}
+
+```
